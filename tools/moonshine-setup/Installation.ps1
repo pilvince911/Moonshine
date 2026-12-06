@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 # SPDX-License-Identifier: GPL-3.0-only
 . (Join-Path $PSScriptRoot 'Common-Service.ps1')
 . (Join-Path $PSScriptRoot 'Desktop-Integration.ps1')
@@ -41,7 +41,7 @@ function Get-MoonshineSetupService([string]$OwnerSid) {
 function Assert-MoonshineSetupIdle {
     if (@(Get-Process -Name sunshine,vibeshine,Moonshine,sunshine_display_helper -ErrorAction SilentlyContinue).Count) { throw 'Terminer les streams, arreter les hotes et attendre la restauration de l affichage avant de continuer.' }
     $services=@(Get-CimInstance Win32_Service -ErrorAction Stop | Where-Object { $_.Name -in @('MoonshineService','SunshineService') -and $_.State -ne 'Stopped' })
-    if ($services.Count) { throw 'Arreter Moonshine et VibeShine avant cette operation.' }
+    if ($services.Count) { throw 'Arreter tous les hotes de streaming avant cette operation.' }
     $workers=@(Get-CimInstance Win32_Process -ErrorAction Stop | Where-Object { $_.Name -eq 'powershell.exe' -and [string]$_.CommandLine -match '(?i)(Moonshine-Worker|Launch-Game|VibeShine-Xbox|Bootstrap|Desktop|GuiEngine)\.ps1' })
     if ($workers.Count) { throw 'Fermer les anciens synchroniseurs et lanceurs avant la copie.' }
 }
@@ -215,9 +215,10 @@ function Install-MoonshineZip([string]$KitRoot,[string]$OwnerSid,[switch]$Migrat
         foreach ($folder in @($package,(Join-Path $package 'tools\moonshine'))) { [IO.File]::WriteAllText((Join-Path $folder 'moonshine-install-id.txt'),$id,[Text.Encoding]::ASCII) }
         Write-MoonshineServiceJson (Join-Path $package 'moonshine-service-profile.json') @{schema='moonshine-service-preview/1';mode='installed';id=$id;owner_sid=$OwnerSid}
         $conf=Join-Path $config 'moonshine.conf';$lines=if ([IO.File]::Exists($conf)) {[IO.File]::ReadAllText($conf)} else {''}
-        $names='sunshine_name|port|virtual_display_mode|virtual_display_layout|upnp|system_tray|install_steam_audio_drivers|origin_web_ui_allowed|update_check_interval'
+        $names='sunshine_name|virtual_display_mode|virtual_display_layout|upnp|system_tray|install_steam_audio_drivers|origin_web_ui_allowed|update_check_interval'
         $lines=[regex]::Replace($lines,'(?m)^\s*(?:'+$names+')\s*=.*(?:\r?\n|$)','')
-        $lines+="`r`nsunshine_name = Moonshine`r`nport = 48989`r`nvirtual_display_mode = per_client`r`nvirtual_display_layout = exclusive`r`nupnp = disabled`r`nsystem_tray = disabled`r`ninstall_steam_audio_drivers = disabled`r`norigin_web_ui_allowed = pc`r`nupdate_check_interval = 0`r`n"
+        if ($lines -notmatch '(?m)^[ \t]*port[ \t]*=') { $lines+="`r`nport = 47989`r`n" }
+        $lines+="`r`nsunshine_name = Moonshine`r`nvirtual_display_mode = per_client`r`nvirtual_display_layout = exclusive`r`nupnp = disabled`r`nsystem_tray = disabled`r`ninstall_steam_audio_drivers = disabled`r`norigin_web_ui_allowed = pc`r`nupdate_check_interval = 0`r`n"
         [IO.File]::WriteAllText($conf,$lines,(New-Object Text.UTF8Encoding($false)))
         if (-not [IO.File]::Exists((Join-Path $config 'apps.json'))) { [IO.File]::Copy((Join-Path $package 'assets\apps.json'),(Join-Path $config 'apps.json'),$false) }
         if ($source -and $source.Data -ine $data) { Update-MoonshineMigratedJson $config $source.Data $data }

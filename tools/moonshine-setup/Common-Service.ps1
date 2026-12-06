@@ -1,5 +1,6 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 # SPDX-License-Identifier: GPL-3.0-only
+. (Join-Path $PSScriptRoot 'Web-Port.ps1')
 $script:MoonshineServiceName='MoonshineService'
 $script:MoonshineServiceRoot=Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Moonshine'
 function Assert-MoonshineAdmin {
@@ -176,7 +177,11 @@ function Start-MoonshineService {
     Assert-MoonshineInstalledPackage $receipt
     if ($service.State -eq 'Running') { return }
     if (@(Get-Process -Name sunshine,vibeshine,Moonshine -ErrorAction SilentlyContinue).Count) { throw 'Un autre hôte est actif. L''arrêter avant de démarrer Moonshine.' }
-    $listeners=@([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | Where-Object { $_.Port -in @(48984,48989,48990,49010) })
+    $conf=Join-Path $script:MoonshineServiceRoot 'Package\config\moonshine.conf'
+    Assert-MoonshinePlainPath $conf
+    $base=Get-MoonshineConfiguredPort ([IO.File]::ReadAllText($conf))
+    $required=@(($base-5),$base,($base+1),($base+21))
+    $listeners=@([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | Where-Object { $_.Port -in $required })
     if ($listeners.Count) { throw 'Un port de l''essai est déjà occupé.' }
     $rule='Moonshine-'+$receipt.id
     $networkRule=Get-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue

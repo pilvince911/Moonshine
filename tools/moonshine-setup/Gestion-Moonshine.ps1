@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 param([switch]$ValidateWindowOnly,[switch]$TrayOnly,[switch]$Uninstall,[string]$PreviewPath,[string]$CITrace)
 $ErrorActionPreference='Stop'
 function Write-MoonshineCIPhase([string]$Value){if($CITrace -and $env:GITHUB_ACTIONS -eq 'true' -and $env:CI -eq 'true'){[IO.File]::AppendAllText($CITrace+'.phase',((Get-Date).ToString('o')+' '+$Value+"`r`n"))}}
@@ -11,6 +11,7 @@ try {
     . (Join-Path $PSScriptRoot 'Installation.ps1')
     . (Join-Path $PSScriptRoot 'Pilotes.ps1')
     . (Join-Path $PSScriptRoot 'Manager-State.ps1')
+    . (Join-Path $PSScriptRoot 'Web-Port.ps1')
     [xml]$layout=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Launcher.xaml'))
     $reader=New-Object Xml.XmlNodeReader($layout);$script:window=[Windows.Markup.XamlReader]::Load($reader)
     Write-MoonshineCIPhase 'window-constructed'
@@ -83,7 +84,8 @@ try {
         $script:trayMenu=New-Object Windows.Forms.ContextMenuStrip
         Add-MoonshineTrayItem 'Status' 'Moonshine' {}; $trayItems.Status.Enabled=$false
         $null=$trayMenu.Items.Add((New-Object Windows.Forms.ToolStripSeparator))
-        Add-MoonshineTrayItem 'Open' 'Ouvrir la bibliotheque' {Start-Process 'https://localhost:48990/v2/library'}
+        Add-MoonshineTrayItem 'Open' 'Ouvrir la bibliotheque' {Invoke-MoonshineSetupAction 'Open'}
+        Add-MoonshineTrayItem 'Web' 'Ouvrir l interface Web' {Invoke-MoonshineSetupAction 'Web'}
         Add-MoonshineTrayItem 'Start' 'Demarrer le service' {Invoke-MoonshineSetupAction 'Start'}
         Add-MoonshineTrayItem 'Stop' 'Arreter le service' {Invoke-MoonshineSetupAction 'Stop'}
         $null=$trayMenu.Items.Add((New-Object Windows.Forms.ToolStripSeparator))
@@ -94,13 +96,14 @@ try {
         $iconStream=New-Object IO.MemoryStream(,$iconBytes)
         try { $loaded=New-Object Drawing.Icon($iconStream);$script:trayIcon=$loaded.Clone();$loaded.Dispose() } finally {$iconStream.Dispose()}
         $script:notify=New-Object Windows.Forms.NotifyIcon;$notify.Icon=$trayIcon;$notify.ContextMenuStrip=$trayMenu;$notify.Text='Moonshine';$notify.Visible=$true
-        $notify.Add_DoubleClick({if($evidence.running){Start-Process 'https://localhost:48990/v2/library'}else{Show-MoonshineWindow}})
+        $notify.Add_DoubleClick({if($evidence.running){Invoke-MoonshineSetupAction 'Open'}else{Show-MoonshineWindow}})
     }
     function Invoke-MoonshineSetupAction([string]$Action) {
         $fromTray=-not $window.IsVisible -and $Action -in @('Start','Stop')
         try {
             if ($script:operation) {return}
-            if ($Action -eq 'Open') {Start-Process 'https://localhost:48990/v2/library';Enter-MoonshineTray;return}
+            if ($Action -eq 'Web') {Start-Process (Get-MoonshineWebUrl);return}
+            if ($Action -eq 'Open') {Start-Process (Get-MoonshineWebUrl -Library);Enter-MoonshineTray;return}
             $message=switch($Action){
                 'Install' {'Installer / mettre a jour Moonshine? Le catalogue existant est sauvegarde. Les pilotes auront leur propre etape de confirmation.'}
                 'Repair' {'Reparer le programme depuis ce paquet verifie? Catalogue et appairage sont conserves. Le service doit etre arrete.'}
@@ -158,7 +161,7 @@ try {
             if(-not $script:choicesInitialized -and $evidence.installed){$controls.AutomaticChoice.IsChecked=$evidence.automatic;$script:choicesInitialized=$true}
             $controls.TrayButton.IsEnabled=$evidence.installed
             Ensure-MoonshineTray
-            if($notify){$notify.Text=('Moonshine - '+$model.title).Substring(0,[Math]::Min(63,('Moonshine - '+$model.title).Length));$trayItems.Status.Text=$model.title;$trayItems.Open.Enabled=$evidence.running;$trayItems.Start.Enabled=$model.action -eq 'Start';$trayItems.Stop.Enabled=$evidence.running -and -not $evidence.blocked}
+            if($notify){$notify.Text=('Moonshine - '+$model.title).Substring(0,[Math]::Min(63,('Moonshine - '+$model.title).Length));$trayItems.Status.Text=$model.title;$trayItems.Open.Enabled=$evidence.running;$trayItems.Web.Enabled=$evidence.running;$trayItems.Start.Enabled=$model.action -eq 'Start';$trayItems.Stop.Enabled=$evidence.running -and -not $evidence.blocked}
         } catch {$controls.OperationText.Text=$_.Exception.Message}
     }
     $controls.PrimaryButton.Add_Click({Invoke-MoonshineSetupAction $model.action})

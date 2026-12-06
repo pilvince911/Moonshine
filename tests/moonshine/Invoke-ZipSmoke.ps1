@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 param([Parameter(Mandatory=$true)][string]$KitRoot,[string]$Evidence='build-evidence\service-smoke.json')
 $ErrorActionPreference='Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:CI -ne 'true') { throw 'SCM qualification is restricted to a disposable GitHub Actions runner.' }
@@ -18,7 +18,7 @@ try {
     $null=Read-MoonshineServiceManifest $KitRoot
     $receipt=Install-MoonshineZip ([IO.Path]::GetFullPath($KitRoot)) $serviceOwnerSid -Automatic;$created=$true
     $desktop=Get-MoonshineDesktopRegistration
-    Check ($desktop.DisplayVersion -ceq '1.0.1' -and $desktop.MoonshineId -ceq $receipt.id -and $desktop.UninstallString -ceq (Get-MoonshineManagerCommand -Uninstall)) 'Windows Installed Apps registration is absent or bound to another command.'
+    Check ($desktop.DisplayVersion -ceq '1.0.2' -and $desktop.MoonshineId -ceq $receipt.id -and $desktop.UninstallString -ceq (Get-MoonshineManagerCommand -Uninstall)) 'Windows Installed Apps registration is absent or bound to another command.'
     Check ((Get-MoonshineStartupCommand $serviceOwnerSid) -ceq (Get-MoonshineManagerCommand)) 'The selected account tray startup command was not registered.'
     $id=$receipt.id;$record.id=$id;$dataRoots+=@($receipt.data_root);$before=@{}
     Check ($receipt.data_root -notmatch 'OPi5|Moonshine-Trial' -and [IO.Directory]::Exists($receipt.data_root)) 'Fresh install depends on an old trial directory.'
@@ -42,9 +42,13 @@ try {
     # An earlier installed-layout receipt is synthetic. The real compiled host
     # and personal profile are then upgraded through the different-commit path.
     $beforeId=$receipt.id;$beforeData=$receipt.data_root
+    $portConfig=Join-Path $target 'config\moonshine.conf'
+    $settings=[IO.File]::ReadAllText($portConfig)
+    Check ((Get-MoonshineConfiguredPort $settings) -eq 47989) 'Fresh install did not use the standard port.'
+    [IO.File]::WriteAllText($portConfig,([regex]::Replace($settings,'(?m)^port\s*=[^\r\n]*','port = 48989')))
     $appsBefore=(Get-FileHash -LiteralPath (Join-Path $target 'config\apps.json')).Hash
     $customFile=Join-Path $target 'config\personal-upgrade.txt';[IO.File]::WriteAllText($customFile,'keep this private personal file')
-    $receipt=Read-MoonshineServiceReceipt;$receipt.commit='d'*40;$receipt.version='1.0.0';Save-MoonshineServiceReceipt $receipt
+    $receipt=Read-MoonshineServiceReceipt;$receipt.commit='d'*40;$receipt.version='1.0.1';Save-MoonshineServiceReceipt $receipt
     Register-MoonshineDesktop $receipt
     # Reproduce the 1.0 Run entry and CMD shortcut before the real update.
     $legacyRun=[Microsoft.Win32.Registry]::Users.OpenSubKey($serviceOwnerSid+'\Software\Microsoft\Windows\CurrentVersion\Run',$true)
@@ -55,9 +59,10 @@ try {
     $previousBefore=@(Get-ChildItem -LiteralPath (Split-Path -Parent $script:MoonshineServiceRoot) -Directory -Filter 'Moonshine.Previous.*' | ForEach-Object {$_.FullName})
     $receipt=Install-MoonshineZip $KitRoot $serviceOwnerSid -Automatic
     $ownedPrevious+=@(Get-ChildItem -LiteralPath (Split-Path -Parent $script:MoonshineServiceRoot) -Directory -Filter 'Moonshine.Previous.*' | Where-Object {$_.FullName -notin $previousBefore} | ForEach-Object {$_.FullName})
-    Check ($receipt.id -ceq $beforeId -and $receipt.data_root -ceq $beforeData -and $receipt.version -ceq '1.0.1') 'In-place upgrade changed installation/library identity.'
+    Check ((Get-MoonshineConfiguredPort ([IO.File]::ReadAllText($portConfig))) -eq 48989) 'In-place upgrade reset the configured port.'
+    Check ($receipt.id -ceq $beforeId -and $receipt.data_root -ceq $beforeData -and $receipt.version -ceq '1.0.2') 'In-place upgrade changed installation/library identity.'
     Check ((Get-FileHash -LiteralPath (Join-Path $target 'config\apps.json')).Hash -ceq $appsBefore -and [IO.File]::ReadAllText($customFile) -ceq 'keep this private personal file') 'In-place upgrade changed the personal catalogue or custom file.'
-    Check ($ownedPrevious.Count -eq 1 -and (Get-MoonshineDesktopRegistration).DisplayVersion -ceq '1.0.1') 'The previous program was not retained or Windows registration was not refreshed.'
+    Check ($ownedPrevious.Count -eq 1 -and (Get-MoonshineDesktopRegistration).DisplayVersion -ceq '1.0.2') 'The previous program was not retained or Windows registration was not refreshed.'
     Check ((Get-MoonshineStartupCommand $serviceOwnerSid) -ceq (Get-MoonshineManagerCommand)) 'Upgrade did not migrate the legacy PowerShell startup.'
     $shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut($shortcutPath)
     Check ($shortcut.TargetPath -ieq (Join-Path $script:MoonshineServiceRoot 'Kit\Moonshine.exe') -and -not $shortcut.Arguments) 'Upgrade did not migrate the legacy CMD shortcut.'

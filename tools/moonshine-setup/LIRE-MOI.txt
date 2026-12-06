@@ -1,6 +1,6 @@
-MOONSHINE 1.0.1 - ZIP, SERVICE ET ICONE WINDOWS
+MOONSHINE 1.0.2 - ZIP, SERVICE ET ICONE WINDOWS
 
-Ce paquet fonctionne sans ancien kit ni VibeShine installe. Le programme
+Ce paquet fonctionne sans autre hote de streaming installe. Le programme
 Moonshine reste non signe; ses pilotes gardent leurs signatures originales
 verifiees. Les jeux Xbox, EA et Steam utilisent leurs lanceurs installes.
 
@@ -21,7 +21,7 @@ INSTALLATION NEUVE
 1. Quitter les streams et arreter les anciens hotes/synchroniseurs.
 2. Extraire tout le ZIP, puis ouvrir Moonshine.exe normalement.
 3. Choisir Installer Moonshine et accepter la confirmation Windows.
-4. Si VibeShine est encore installe, le desinstaller dans Applications Windows
+4. Si un ancien hote est encore installe, le desinstaller dans Applications Windows
    avant la preparation finale des pilotes. Conserver les sauvegardes privees.
 5. Choisir Preparer les pilotes signes, accepter Windows et attendre la fin.
    Cette action separee installe/repare ecran virtuel et manettes; elle peut
@@ -30,7 +30,7 @@ INSTALLATION NEUVE
 6. Redemarrer Windows si indique. L'icone revient avec la session Windows.
 7. Demarrer Moonshine depuis l'icone et ouvrir la bibliotheque. Creer les
    identifiants, appairer Moonlight et analyser/synchroniser les jeux.
-   Interface : https://localhost:48990/v2/library. Port Moonlight : 48989.
+   Ports par defaut : interface Web 47990, Moonlight 47989. Le gestionnaire suit le port actif.
 
 GESTION PAR L'ICONE
 Moonshine.exe est un lanceur graphique. Le raccourci et le demarrage de session
@@ -76,8 +76,8 @@ jeu depuis Moonlight et verifier la fin du stream ainsi que le retour de
 l'affichage physique. DLSS et Frame Generation se reglent dans les jeux.
 
 Le lancement du raccourci et de l'icone a ete valide sur le PC du proprietaire
-avec la candidate 1.0.1. Le ZIP final et son empreinte sont dans la release :
-https://github.com/pilvince911/Moonshine/releases/tag/v1.0.1
+avec la candidate 1.0.2. Le ZIP final et son empreinte sont dans la release :
+https://github.com/pilvince911/Moonshine/releases/tag/v1.0.2
 
 Sources et licences incluses. Fork de VibeShine/Sunshine :
 https://github.com/pilvince911/Moonshine

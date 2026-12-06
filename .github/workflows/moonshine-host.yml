@@ -2,6 +2,8 @@ name: Moonshine Windows host
 on:
   pull_request:
     branches: [moonshine/main]
+  push:
+    tags: [v1.0.2]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +15,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 60
     env:
-      BUILD_VERSION: '1.0.1'
+      BUILD_VERSION: '1.0.2'
       CMAKE_BUILD_PARALLEL_LEVEL: 3
       COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
       BRANCH: ${{ github.head_ref || github.ref_name }}
@@ -25,6 +27,9 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 1
+      - name: Check standard and custom launcher ports
+        shell: powershell
+        run: ./tests/moonshine/Invoke-WebPortTests.ps1
       - name: Restore the pinned Windows source dependencies
         shell: pwsh
         run: |
@@ -168,3 +173,22 @@ jobs:
           path: trial-kit/
           include-hidden-files: true
           retention-days: 3
+
+  publish-port-fix:
+    if: github.repository == 'pilvince911/Moonshine' && github.ref == 'refs/tags/v1.0.2'
+    needs: windows-host
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Moonshine-Windows-1.0.2
+      - name: Publish the verified ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c Moonshine-Windows-1.0.2.sha256
+          gh release create v1.0.2 --repo "$GITHUB_REPOSITORY" --verify-tag --title 'Moonshine 1.0.2' \
+            --notes 'Le gestionnaire Windows ouvre la bibliothèque et l’interface Web sur le port réellement utilisé. Les nouvelles installations utilisent 47989 / 47990; les mises à jour conservent le port configuré et les données de jumelage. Les libellés de l’interface affichent Moonshine.' \
+            Moonshine-Windows-1.0.2.zip Moonshine-Windows-1.0.2.sha256
