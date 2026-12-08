@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1096 364" role="img" aria-labelledby="title desc">
+<title id="title">Moonshine</title><desc id="desc">A Windows gaming PC streams to a TV connected to a Moonlight client.</desc>
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#0c1612"/><stop offset="1" stop-color="#183627"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#254436"/><stop offset="1" stop-color="#14221d"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#b8eb79" stop-opacity=".27"/><stop offset="1" stop-color="#b8eb79" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0v28" fill="none" stroke="#a4de9f" stroke-opacity=".095"/></pattern>
+</defs>
+<rect x="1" y="1" width="1094" height="362" rx="25" fill="url(#sky)" stroke="#355846" stroke-width="2"/>
+<path d="M525 30H1038Q1066 30 1066 58V310Q1066 334 1038 334H525Z" fill="url(#grid)"/>
+<ellipse cx="818" cy="172" rx="264" ry="151" fill="url(#glow)"/>
+<g transform="translate(53 47) scale(.77)"><rect width="64" height="64" rx="17" fill="#14221d"/><path d="M46 47C26 53 12 37 18 22C22 12 32 9 41 13C26 13 21 30 30 39C34 44 40 46 46 47Z" fill="#b8eb79"/><circle cx="45" cy="21" r="4" fill="#e4f6cd"/></g>
+<g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<text x="115" y="78" fill="#bbdfbb" font-size="16" font-weight="700" letter-spacing="4">WINDOWS GAME STREAMING</text>
+<text x="50" y="166" fill="#f1fbe9" font-size="69" font-weight="800" letter-spacing="-2.5">Moonshine</text>
+<text x="54" y="219" fill="#cce6ce" font-size="25" font-weight="500">Your PC games, from the couch.</text>
+<rect x="55" y="265" width="389" height="44" rx="22" fill="#20372b" stroke="#456250"/>
+<circle cx="78" cy="287" r="4" fill="#b8eb79"/>
+<text x="94" y="294" fill="#e4f6cd" font-size="17" font-weight="650">Xbox PC   ·   Steam   ·   EA app</text>
+</g>
+<g fill="none" stroke="#b8eb79" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M643 195H724m-10-8 10 8-10 8" stroke-dasharray="3 9"/>
+ <rect x="567" y="128" width="68" height="126" rx="11" fill="#12241a" stroke="#7da882"/>
+ <path d="M582 153h38m-38 12h28" stroke="#5e816b"/>
+ <circle cx="589" cy="229" r="4" fill="#b8eb79"/>
+ <rect x="739" y="77" width="278" height="166" rx="14" fill="#101f18" stroke="#81af85"/>
+ <rect x="751" y="90" width="254" height="140" rx="6" fill="url(#glass)" stroke="#456b52"/>
+ <path d="M859 244v16h38v-16m-58 17h78" stroke="#7da882"/>
+ <path d="M754 194l56-45 43 31 58-52 93 78" stroke="#8bb58a"/>
+ <path d="M754 210l47-28 53 27 66-31 84 37" stroke="#b8eb79" stroke-opacity=".65"/>
+ <circle cx="853" cy="129" r="14" fill="#b8eb79" stroke="none"/>
+ <path d="M851 287h64c18 0 27 12 31 28 3 14-3 21-12 20-7-1-16-10-22-13h-60c-5 3-15 12-22 13-9 1-15-6-12-20 4-16 13-28 33-28z" fill="#112019" stroke="#b8eb79"/>
+ <path d="M849 301v16m-8-8h16m54-5h.1m-11 11h.1m22 0h.1" stroke-width="4"/>
+</g>
+<g fill="#bcd9bf" font-family="system-ui, 'Segoe UI', sans-serif" font-size="13" font-weight="650" letter-spacing="1.5"><text x="552" y="283">WINDOWS PC</text><text x="759" y="61">MOONLIGHT CLIENT</text></g>
+</svg>
