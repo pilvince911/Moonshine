@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1096 240" role="img" aria-labelledby="title desc">
+<title id="title">From installed games to your TV</title><desc id="desc">Install Moonshine on your Windows PC, sync installed titles into its library, then pair a Moonlight client and play.</desc>
+<rect x="1" y="1" width="1094" height="238" rx="23" fill="#101e17" stroke="#375644" stroke-width="2"/>
+<g fill="#1c3024" stroke="#42614b">
+<rect x="22" y="26" width="308" height="188" rx="15"/><rect x="394" y="26" width="308" height="188" rx="15"/><rect x="766" y="26" width="308" height="188" rx="15"/>
+</g>
+<g stroke="#b8eb79" stroke-width="3" stroke-linecap="round" fill="none"><path d="M346 120h30m-8-8 8 8-8 8m350-8h30m-8-8 8 8-8 8"/></g>
+<g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">
+<g font-size="23" font-weight="720" fill="#f0faed"><text x="176" y="142">Windows PC</text><text x="548" y="142">Moonshine library</text><text x="920" y="142">Moonlight client</text></g>
+<g font-size="17" font-weight="500" fill="#c3dcc3"><text x="176" y="177">Keep your games installed</text><text x="548" y="177">Review and sync your titles</text><text x="920" y="177">Pair, pick a game, play</text></g>
+</g>
+<g stroke="#b8eb79" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<rect x="148" y="59" width="56" height="43" rx="5"/><path d="M160 112h32m-16-10v10m-9-40 9 7-9 7m14 0h9"/>
+<rect x="520" y="58" width="56" height="51" rx="6"/><path d="M531 72h34m-34 11h34m-34 11h22"/>
+<rect x="892" y="57" width="56" height="43" rx="5"/><path d="M904 111h32m-16-11v11m-6-42 15 9-15 9z"/>
+</g></svg>
