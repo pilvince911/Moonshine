@@ -1,47 +1,48 @@
-<br>
-<img src="src_assets/common/assets/web/public/images/moonshine-mark.svg" width="72" height="72" alt="Moonshine Logo">
-
 # Moonshine
 
-Streaming host for Windows with an Xbox PC, Steam, and EA game library. Launch your games from a **Moonlight** client.
+![Moonshine: your PC games, from the couch. A Windows PC streams to a Moonlight client.](docs/moonshine/readme/hero.svg)
 
-**Version 1.0.2 · Standalone ZIP for Windows 64-bit**
+Stream the games installed on your Windows PC to a TV, handheld, or another device running **Moonlight**. Moonshine finds supported **Xbox PC, Steam, and EA app** installations and lets you review what gets added to your streaming library.
 
-[Download ZIP](https://github.com/pilvince911/Moonshine/releases/download/v1.0.2/Moonshine-Windows-1.0.2.zip) · [Release Notes](https://github.com/pilvince911/Moonshine/releases/tag/v1.0.2) · [SHA-256 Checksum](https://github.com/pilvince911/Moonshine/releases/download/v1.0.2/Moonshine-Windows-1.0.2.sha256) · [GitHub Pages](https://pilvince911.github.io/Moonshine/)
+**[Download Moonshine 1.0.2 for Windows x64 (ZIP)](https://github.com/pilvince911/Moonshine/releases/download/v1.0.2/Moonshine-Windows-1.0.2.zip)** · [Release notes](https://github.com/pilvince911/Moonshine/releases/tag/v1.0.2) · [SHA-256 checksum](https://github.com/pilvince911/Moonshine/releases/download/v1.0.2/Moonshine-Windows-1.0.2.sha256)
 
-## What's New in 1.0.2
+## From your PC to your screen
 
-- **Correct library and web shortcuts.** Both shortcuts follow the streaming service's configured port.
-- **Standard ports on fresh installs.** Moonlight connects on **47989** by default and the web library uses **47990**. Upgrades keep the ports already configured, along with your catalog and pairings.
-- **Consistent Moonshine branding.** The Windows manager and web interface now use the Moonshine name.
+![Three steps: keep your games on your Windows PC, sync your Moonshine library, then pair a Moonlight client and play.](docs/moonshine/readme/workflow.svg)
 
-## Before You Begin
+1. **Install on the PC.** Extract the ZIP completely, run **Moonshine.exe** from your usual Windows account, and choose **Install Moonshine**. Accept the administrator prompt and follow the driver prompts if shown.
+2. **Build your library.** Open the library from the tray icon by the clock. Set up your credentials, then review and sync the games you want to see in Moonlight.
+3. **Pair and play.** Pair a Moonlight client with your host and pick a game. Windows and your game launchers stay on the host PC.
 
-The host PC must run a 64-bit version of Windows; real-world usage has been validated on Windows 11. You will need a Moonlight client, installed games, and the corresponding Xbox PC, Steam, or EA launchers. The Windows account used to play the games must be signed in. Moonshine detects recognized installations, not the full catalog of games available through a Game Pass subscription.
+You need a **64-bit Windows host** (tested on Windows 11), a **Moonlight client**, and installed games in the supported launchers. Keep the Windows account that plays the games signed in. Game Pass titles appear only if they are installed and recognized; Moonshine does not import the entire subscription catalog.
 
-## Install on Windows
+[Full Windows setup guide](tools/moonshine-setup/LIRE-MOI.txt) · [Project website](https://pilvince911.github.io/Moonshine/)
 
-1. Extract the ZIP archive completely into a local folder.
-2. Launch **Moonshine.exe** from your regular Windows account. Select **Install Moonshine** and accept the administrator confirmation.
-3. Follow the installer window to prepare the signed drivers if prompted. Restart Windows if instructed.
-4. Start Moonshine from the tray icon near the clock and open the library. Create your credentials and pair your Moonlight client.
+## What's new in 1.0.2
 
-The service and manager are installed in `Program Files\Moonshine`. The library belongs to the Windows account that uses the games. That account must be signed in to launch them. Games continue to use their installed launchers. The Moonshine application itself is unsigned, while the bundled drivers retain their original signatures.
+- The **Open Library** and **Open Web Interface** shortcuts now follow the host's configured port.
+- Fresh installs use **47989** for Moonlight and **47990** for the web interface. Upgrades keep existing ports, settings, the library, and pairings.
+- The Windows manager and web interface now use the **Moonshine** name.
 
-[Full Windows Setup Guide](tools/moonshine-setup/LIRE-MOI.txt)
+## Upgrading
 
-## Upgrade an Existing Installation
+Finish any active stream, stop the Moonshine service, and exit the old tray icon. Extract the new ZIP into a separate folder, run **Moonshine.exe**, and choose **Upgrade Moonshine**. The manager reuses working drivers.
 
-Finish any active stream and stop the Moonshine service. Close its window and exit the old tray icon if it is still displayed. Extract version 1.0.2 into a new folder, launch **Moonshine.exe**, and select **Upgrade Moonshine**. Your catalog, pairing information, and settings are preserved. The manager reuses existing working drivers.
+The service and manager install to `Program Files\Moonshine`. The Moonshine application is unsigned; its bundled drivers retain their original signatures. Use the GitHub release and the linked checksum to verify the download.
 
-## Using Moonshine
+## Day-to-day use
 
-- **Library.** Scans recognized Xbox PC, Steam, and EA installations, reviews the planned changes, and synchronizes them. Recovery actions allow you to undo recent changes or remove managed entries. Previously configured games retain their identity.
-- **Windows tray icon.** The graphical launcher starts the manager without a console window. The icon reappears when the selected account signs in. Its menu opens the library, starts or stops the service, and provides maintenance tools. Exiting the icon leaves the service in its current state.
-- **Maintenance.** Repair from the installed package, private backup, diagnostics, and uninstall with archive preservation. Moonshine also appears under **Installed Apps**.
-- **Connection.** For a fresh installation, open `https://localhost:47990/v2/library` on the host and connect Moonlight on port **47989**. If you upgraded from an installation using custom ports, use the configured ports or open the library from the tray icon. DLSS and Frame Generation settings are configured within each game.
+- **Tray icon:** Open the library, start or stop the service, and access maintenance tools. Exiting the icon does not stop the service.
+- **Library:** Review changes before applying them. Undo recent changes or remove managed entries without rebuilding your library from scratch.
+- **Maintenance:** Repair, make a private backup, run diagnostics, or uninstall with archive preservation.
+
+For a fresh install, the local library is at `https://localhost:47990/v2/library` on the host. If you use custom ports, open it from the tray icon. DLSS and Frame Generation are configured in each game.
 
 ## Troubleshooting
 
-- **Tray icon missing:** Check under Windows' hidden icons arrow or launch **Moonshine** from the Start menu.
-- **Game missing:** Verify that the game is installed in a supported launcher (Xbox PC, Steam, or EA) and that the Windows account you use to play it is signed in. Then rescan the library.
+- **Tray icon missing?** Check Windows' hidden icons or launch **Moonshine** from Start.
+- **Game missing?** Check that it's installed in a supported launcher and that the account you use to play is signed in, then rescan.
+
+## License and credits
+
+Moonshine builds on VibeShine and Sunshine. See the [GPL-3.0 license](LICENSE) and [third-party notices](NOTICE).
