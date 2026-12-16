@@ -410,7 +410,17 @@ namespace crypto {
       return {};
     }
 
-    return {(const char *) asn1->data, (std::size_t) asn1->length};
+    const auto length = ASN1_STRING_length(asn1);
+#if OPENSSL_VERSION_NUMBER < 0x10100000L
+    const auto *data = asn1->data;
+#else
+    const auto *data = ASN1_STRING_get0_data(asn1);
+#endif
+    if (length <= 0 || !data) {
+      return {};
+    }
+
+    return {reinterpret_cast<const char *>(data), static_cast<std::size_t>(length)};
   }
 
   std::string_view signature(const x509_t &x) {
@@ -484,11 +494,14 @@ namespace crypto {
 
     X509_set_pubkey(x509.get(), pkey.get());
 
-    auto name = X509_get_subject_name(x509.get());
-    X509_NAME_add_entry_by_txt(name, "CN", MBSTRING_ASC, (const std::uint8_t *) cn.data(), (int) cn.size(), -1, 0);
-
-    X509_set_issuer_name(x509.get(), name);
-    X509_sign(x509.get(), pkey.get(), EVP_sha256());
+    util::safe_ptr<X509_NAME, X509_NAME_free> name {X509_NAME_new()};
+    if (!name ||
+        X509_NAME_add_entry_by_txt(name.get(), "CN", MBSTRING_ASC, reinterpret_cast<const unsigned char *>(cn.data()), static_cast<int>(cn.size()), -1, 0) != 1 ||
+        X509_set_subject_name(x509.get(), name.get()) != 1 ||
+        X509_set_issuer_name(x509.get(), name.get()) != 1 ||
+        X509_sign(x509.get(), pkey.get(), EVP_sha256()) <= 0) {
+      return {};
+    }
 
     return {pem(x509), pem(pkey)};
   }
