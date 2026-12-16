@@ -5,6 +5,12 @@ on:
   push:
     tags: [v1.0.3]
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publier la release 1.0.3 seulement après la validation Windows'
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -175,7 +181,12 @@ jobs:
           retention-days: 3
 
   publish-port-fix:
-    if: github.repository == 'pilvince911/Moonshine' && github.ref == 'refs/tags/v1.0.3'
+    if: >-
+      github.repository == 'pilvince911/Moonshine' &&
+      (github.ref == 'refs/tags/v1.0.3' ||
+      (github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/moonshine/main' &&
+      github.actor == 'pilvince911' && inputs.publish_release))
     needs: windows-host
     runs-on: ubuntu-latest
     permissions:
@@ -189,6 +200,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c Moonshine-Windows-1.0.3.sha256
-          gh release create v1.0.3 --repo "$GITHUB_REPOSITORY" --verify-tag --title 'Moonshine 1.0.3' \
+          if [[ "$GITHUB_REF" == 'refs/tags/v1.0.3' ]]; then
+            tag_args=(--verify-tag)
+          else
+            tag_args=(--target "$GITHUB_SHA")
+          fi
+          gh release create v1.0.3 --repo "$GITHUB_REPOSITORY" "${tag_args[@]}" --title 'Moonshine 1.0.3' \
             --notes 'Corrige Analyser et Synchroniser quand Moonshine est installé sur un port Web différent du port des essais. Le service installé utilise son port HTTPS local configuré; les essais isolés gardent leur port dédié. Catalogue, appairage et réglages sont conservés. Terminez la diffusion et arrêtez le service avant la mise à jour; vérifiez le SHA-256 du ZIP.' \
             Moonshine-Windows-1.0.3.zip Moonshine-Windows-1.0.3.sha256
