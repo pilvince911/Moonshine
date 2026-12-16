@@ -45,7 +45,7 @@ try {
     $portConfig=Join-Path $target 'config\moonshine.conf'
     $settings=[IO.File]::ReadAllText($portConfig)
     Check ((Get-MoonshineConfiguredPort $settings) -eq 47989) 'Fresh install did not use the standard port.'
-    [IO.File]::WriteAllText($portConfig,([regex]::Replace($settings,'(?m)^port\s*=[^\r\n]*','port = 48989')))
+    [IO.File]::WriteAllText($portConfig,([regex]::Replace($settings,'(?m)^port\s*=[^\r\n]*','port = 49989')))
     $appsBefore=(Get-FileHash -LiteralPath (Join-Path $target 'config\apps.json')).Hash
     $customFile=Join-Path $target 'config\personal-upgrade.txt';[IO.File]::WriteAllText($customFile,'keep this private personal file')
     $receipt=Read-MoonshineServiceReceipt;$receipt.commit='d'*40;$receipt.version='1.0.1';Save-MoonshineServiceReceipt $receipt
@@ -59,7 +59,7 @@ try {
     $previousBefore=@(Get-ChildItem -LiteralPath (Split-Path -Parent $script:MoonshineServiceRoot) -Directory -Filter 'Moonshine.Previous.*' | ForEach-Object {$_.FullName})
     $receipt=Install-MoonshineZip $KitRoot $serviceOwnerSid -Automatic
     $ownedPrevious+=@(Get-ChildItem -LiteralPath (Split-Path -Parent $script:MoonshineServiceRoot) -Directory -Filter 'Moonshine.Previous.*' | Where-Object {$_.FullName -notin $previousBefore} | ForEach-Object {$_.FullName})
-    Check ((Get-MoonshineConfiguredPort ([IO.File]::ReadAllText($portConfig))) -eq 48989) 'In-place upgrade reset the configured port.'
+    Check ((Get-MoonshineConfiguredPort ([IO.File]::ReadAllText($portConfig))) -eq 49989) 'In-place upgrade reset the configured port.'
     Check ($receipt.id -ceq $beforeId -and $receipt.data_root -ceq $beforeData -and $receipt.version -ceq '1.0.2') 'In-place upgrade changed installation/library identity.'
     Check ((Get-FileHash -LiteralPath (Join-Path $target 'config\apps.json')).Hash -ceq $appsBefore -and [IO.File]::ReadAllText($customFile) -ceq 'keep this private personal file') 'In-place upgrade changed the personal catalogue or custom file.'
     Check ($ownedPrevious.Count -eq 1 -and (Get-MoonshineDesktopRegistration).DisplayVersion -ceq '1.0.2') 'The previous program was not retained or Windows registration was not refreshed.'
@@ -81,7 +81,10 @@ try {
     if (-not ('OPi5Native' -as [type])) { Add-Type -Path @((Join-Path $target 'tools\moonshine\Native.cs'),(Join-Path $target 'tools\moonshine\TransportTests.cs')) -ErrorAction Stop }
     [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
     Check ($receipt.owner_sid -ceq $serviceOwnerSid -and $serviceOwnerSid -match '^S-1-') 'The selected account identity changed during test setup.'
-    $base='https://127.0.0.1:48990';$pin='';$ready=$false
+    # Exercise the real installed worker on a port that is not reserved for previews.
+    $httpsPort=(Get-MoonshineConfiguredPort ([IO.File]::ReadAllText($portConfig)))+1
+    Check ($httpsPort -eq 49990) 'The installed worker regression must use the custom HTTPS port.'
+    $base=('https://127.0.0.1:{0}' -f $httpsPort);$pin='';$ready=$false
     for ($n=0;$n -lt 120;$n++) {
         try { $probe=[OPi5Native]::Send($base+'/api/csrf-token','GET','',[Management.Automation.Language.NullString]::Value,'');if ($probe.Status -eq 200) { $pin=$probe.Fingerprint;$ready=$true;break } } catch { }
         Start-Sleep -Milliseconds 500
