@@ -55,6 +55,13 @@ function Set-MoonshineTrialMarkers([string]$Folder,[string]$TrialId=(Get-Moonshi
     Write-AtomicBytes (Join-Path $Folder 'moonshine-trial-only.txt') ([Text.Encoding]::ASCII.GetBytes("Moonshine trial only`r`n"))
     Write-AtomicBytes $existing ([Text.Encoding]::ASCII.GetBytes($TrialId+"`r`n"))
 }
-function Assert-MoonshineTrialEndpoint([string]$Url) {
-    if ((Get-MoonshineTrialId) -and $Url -cne 'https://127.0.0.1:48990') { throw 'Cet essai utilise uniquement son interface locale sur le port 48990.' }
+function Assert-MoonshineTrialEndpoint([string]$Url,[string]$Folder=$PSScriptRoot) {
+    if (-not (Get-MoonshineTrialId $Folder)) { return }
+    if (Get-MoonshineInstallId $Folder) {
+        # The host supplies its configured origin and certificate pin over the worker channel.
+        $parsed=[regex]::Match($Url,'\Ahttps://127\.0\.0\.1:([1-9][0-9]{0,4})\z')
+        if (-not $parsed.Success -or [int]$parsed.Groups[1].Value -gt 65535) { throw 'Moonshine utilise uniquement son interface HTTPS locale.' }
+        return
+    }
+    if ($Url -cne 'https://127.0.0.1:48990') { throw 'Cet essai utilise uniquement son interface locale sur le port 48990.' }
 }

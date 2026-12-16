@@ -152,14 +152,16 @@ namespace confighttp {
       for (const auto &item:api_token_manager.get_api_tokens_list()) if (item.value("username","")==owner) api_token_manager.revoke_api_token_by_hash(item.value("hash",""));
     };
     services.endpoint=[]() {
-      if (!moonshine::trial_id().empty() && net::map_port(PORT_HTTPS)!=48990) throw std::runtime_error("Cet essai utilise le port HTTPS 48990.");
+      const auto port=net::map_port(PORT_HTTPS);
+      // The installed profile also has an isolation ID; only previews reserve 48990.
+      if (!moonshine::service_installed() && !moonshine::trial_id().empty() && port!=48990) throw std::runtime_error("Cet essai utilise le port HTTPS 48990.");
       const auto pem=file_handler::read_file(config::nvhttp.cert.c_str());
       const std::unique_ptr<BIO,decltype(&BIO_free)> input(BIO_new_mem_buf(pem.data(),static_cast<int>(pem.size())),BIO_free);
       const std::unique_ptr<X509,decltype(&X509_free)> cert(input?PEM_read_bio_X509(input.get(),nullptr,nullptr,nullptr):nullptr,X509_free);
       unsigned char digest[EVP_MAX_MD_SIZE];unsigned int count=0;
       if (!cert || X509_digest(cert.get(),EVP_sha256(),digest,&count)!=1 || count!=32) throw std::runtime_error("Certificat HTTPS local indisponible.");
       std::ostringstream pin;pin<<std::hex<<std::setfill('0');for (unsigned int i=0;i<count;++i) pin<<std::setw(2)<<static_cast<unsigned int>(digest[i]);
-      return std::make_pair("https://127.0.0.1:"+std::to_string(net::map_port(PORT_HTTPS)),pin.str());
+      return std::make_pair("https://127.0.0.1:"+std::to_string(port),pin.str());
     };
     services.idle=[]() {return rtsp_stream::session_count_no_cleanup()==0 && webrtc_stream::active_session_count()==0 && proc::proc.current_app_id()<=0;};
     services.request_shutdown=[]() {mail::man->event<bool>(mail::shutdown)->raise(true);};
