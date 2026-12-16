@@ -29,10 +29,11 @@ function Invoke-MoonshineTrialSelfTests {
         Assert ((Task-Name) -ceq ('Moonshine-Trial-'+$id)) 'Nom de tache distinct pour le mode de secours'
         $bad=$false;try { Enable-Automation } catch { $bad=$true }
         Assert $bad 'Creation de tache Windows refusee dans le mode de secours de l essai'
-        Assert-MoonshineTrialEndpoint 'https://127.0.0.1:48990'
+        $trial=Join-Path $temporary 'unmarked'
+        Assert-MoonshineTrialEndpoint 'https://127.0.0.1:48990' $trial
         Assert $true 'Interface locale d essai acceptee'
-        $bad=$false;try { Assert-MoonshineTrialEndpoint 'https://127.0.0.1:47990' } catch { $bad=$true }
-        Assert $bad 'Interface de production refusee par un moteur d essai'
+        $bad=$false;try { Assert-MoonshineTrialEndpoint 'https://127.0.0.1:47990' $trial } catch { $bad=$true }
+        Assert $bad 'Port installe refuse par un moteur d essai'
         $copy=Join-Path $temporary 'runtime'
         Set-MoonshineTrialMarkers $copy $id
         Assert ((Get-MoonshineTrialId $copy) -ceq $id) 'Copie de secours conserve son identifiant d essai'
@@ -44,6 +45,14 @@ function Invoke-MoonshineTrialSelfTests {
         Assert $bad 'Copie d essai incomplete sans repli vers la production'
         $install=Join-Path $temporary 'installed';[IO.Directory]::CreateDirectory($install) | Out-Null
         [IO.File]::WriteAllText((Join-Path $install 'moonshine-install-id.txt'),$id)
+        foreach ($url in @('https://127.0.0.1:47990','https://127.0.0.1:48990','https://127.0.0.1:51990')) {
+            Assert-MoonshineTrialEndpoint $url $install
+            Assert $true 'Installation a port HTTPS local configurable'
+        }
+        foreach ($url in @('http://127.0.0.1:47990','https://192.0.2.1:47990','https://127.0.0.1:0','https://127.0.0.1:65536','https://127.0.0.1:47990/api','https://127.0.0.1:47990?x=1')) {
+            $bad=$false;try { Assert-MoonshineTrialEndpoint $url $install } catch { $bad=$true }
+            Assert $bad 'Origine installee hors contrat refusee'
+        }
         Assert ((Get-MoonshineDataRoot $id $temporary $install) -ceq (Join-Path $temporary ('Moonshine\Library\'+$id))) 'Installation sans aucune racine OPi5 ou essai'
         $bad=$false;try { $null=Get-MoonshineDataRoot '' $temporary $install } catch { $bad=$true }
         Assert $bad 'Installation sans repli implicite vers les anciennes donnees'
