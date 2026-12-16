@@ -4,6 +4,7 @@ on:
     branches: [moonshine/main]
   push:
     tags: [v1.0.3]
+    branches: [moonshine/release-v1.0.3]
   workflow_dispatch:
     inputs:
       publish_release:
@@ -184,6 +185,7 @@ jobs:
     if: >-
       github.repository == 'pilvince911/Moonshine' &&
       (github.ref == 'refs/tags/v1.0.3' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/moonshine/release-v1.0.3') ||
       (github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/moonshine/main' &&
       github.actor == 'pilvince911' && inputs.publish_release))
