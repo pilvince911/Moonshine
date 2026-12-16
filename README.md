@@ -4,7 +4,7 @@
 
 Stream the games installed on your Windows PC to a TV, handheld, or another device running **Moonlight**. Moonshine finds supported **Xbox PC, Steam, and EA app** installations and lets you review what gets added to your streaming library.
 
-**[Download Moonshine 1.0.2 for Windows x64 (ZIP)](https://github.com/pilvince911/Moonshine/releases/download/v1.0.2/Moonshine-Windows-1.0.2.zip)** · [Release notes](https://github.com/pilvince911/Moonshine/releases/tag/v1.0.2) · [SHA-256 checksum](https://github.com/pilvince911/Moonshine/releases/download/v1.0.2/Moonshine-Windows-1.0.2.sha256)
+**[Download Moonshine 1.0.3 for Windows x64 (ZIP)](https://github.com/pilvince911/Moonshine/releases/download/v1.0.3/Moonshine-Windows-1.0.3.zip)** · [Release notes](https://github.com/pilvince911/Moonshine/releases/tag/v1.0.3) · [SHA-256 checksum](https://github.com/pilvince911/Moonshine/releases/download/v1.0.3/Moonshine-Windows-1.0.3.sha256)
 
 ## From your PC to your screen
 
@@ -18,7 +18,12 @@ You need a **64-bit Windows host** (tested on Windows 11), a **Moonlight client*
 
 [Full Windows setup guide](tools/moonshine-setup/LIRE-MOI.txt) · [Project website](https://pilvince911.github.io/Moonshine/)
 
-## What's new in 1.0.2
+## What's new in 1.0.3
+
+- **Analyze** and **Sync** now use the installed service’s configured local HTTPS port, while isolated previews keep their own port.
+- The [Windows release checks](https://github.com/pilvince911/Moonshine/actions/runs/49909249226) cover the standard and custom ports and an in-place service upgrade.
+
+## Previously in 1.0.2
 
 - The **Open Library** and **Open Web Interface** shortcuts now follow the host's configured port.
 - Fresh installs use **47989** for Moonlight and **47990** for the web interface. Upgrades keep existing ports, settings, the library, and pairings.
