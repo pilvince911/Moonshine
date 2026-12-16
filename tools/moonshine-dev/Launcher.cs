@@ -9,9 +9,9 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Moonshine")]
 [assembly: AssemblyDescription("Moonshine graphical launcher")]
-[assembly: AssemblyVersion("1.0.2.0")]
-[assembly: AssemblyFileVersion("1.0.2.0")]
-[assembly: AssemblyInformationalVersion("1.0.2")]
+[assembly: AssemblyVersion("1.0.3.0")]
+[assembly: AssemblyFileVersion("1.0.3.0")]
+[assembly: AssemblyInformationalVersion("1.0.3")]
 
 internal static class MoonshineLauncher
 {
