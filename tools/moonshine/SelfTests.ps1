@@ -197,8 +197,12 @@ function Invoke-SelfTests {
         }
         Assert ($invalidCount -eq 5) 'Reference EA invalide refusee entierement sans recuperation partielle'
         Assert ((EA-LaunchUri $reported.ready.ea_content_id) -eq 'origin2://game/launch?offerIds=16425884') 'Lancement utilise le contentID local et non la liste Xbox brute'
+        $cacheOnly=EA-BuildGame @{key='ea:GHOST-FIXTURE'} @() $eaProtocol
+        Assert ($null -eq $cacheOnly.ready -and $cacheOnly.pending.cache_only) 'Reference Xbox sans preuve EA signalee comme cache seul'
+        $freshInstall=EA-BuildGame $eaRef @($eaMeta) $eaProtocol
+        Assert ($null -ne $freshInstall.ready -and $null -eq $freshInstall.pending) 'Installation EA retrouvee reste visible'
         $eaMissing=EA-BuildGame @{key='ea:REGISTRY-ONLY'} @($eaMeta) $eaProtocol
-        Assert ($null -eq $eaMissing.ready -and $null -ne $eaMissing.pending) 'Identifiant du registre seul insuffisant pour lancer un jeu EA'
+        Assert ($null -eq $eaMissing.ready -and $null -ne $eaMissing.pending -and -not $eaMissing.pending.cache_only) 'Identifiant du registre seul insuffisant pour lancer un jeu EA'
         $eaNoProtocol=EA-BuildGame $eaRef @($eaMeta) @{ready=$false;reason='Protocole absent'}
         Assert ($null -eq $eaNoProtocol.ready) 'Jeu EA en attente si le protocole du launcher manque'
         $eaMultiple=EA-BuildGame $eaRef @($eaMeta,$eaMeta) $eaProtocol

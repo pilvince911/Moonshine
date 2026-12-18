@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { SyncGame } from '../services/moonshine';
 
-async function library(page: Page, idle = true, isolated = false, emptyScan = false) {
+async function library(page: Page, idle = true, isolated = false, emptyScan = false, scanned?: SyncGame[], rescanned?: SyncGame[]) {
   const id = 'a'.repeat(32), nonce = 'b'.repeat(32);
   const calls: { action?: string; nonce?: string; accept?: boolean; text?: string; mode?: string; csrf?: string }[] = [];
   let job: Record<string, unknown> | null = null;
@@ -22,13 +23,18 @@ async function library(page: Page, idle = true, isolated = false, emptyScan = fa
       { uuid: 'desktop', name: 'Desktop', cmd: '' },
       { uuid: '706c6f73-7862-8830-81ec-2118ff82baaa', name: 'Jeu Steam existant', 'plos-xbox-owner': 'plos-xbox-sync/1', 'plos-xbox-key': 'steam:990080' },
     ] };
-    else if (path === '/api/moonshine/status') body = { available: true, automatic: false, session_idle: idle, brand: 'Moonshine', isolated, engine_version: '0.8.1', creation_profile: creationProfile, job, snapshot: emptyScan ? { schema: 'moonshine-snapshot/1', version: '0.8.1', games: [], tests: 444 } : null };
+    else if (path === '/api/moonshine/status') body = { available: true, automatic: false, session_idle: idle, brand: 'Moonshine', isolated, engine_version: '0.8.1', creation_profile: creationProfile, job, snapshot: emptyScan || scanned ? { schema: 'moonshine-snapshot/1', version: '0.8.1', games: scanned ?? [], tests: 444 } : null };
     else if (path === '/api/moonshine/jobs' && request.method() === 'POST') {
       const input = request.postDataJSON();calls.push({ action: input.action, csrf: request.headers()['x-csrf-token'] });
       if (input.action === 'creation_profile') {
         creationProfile = input.mode;calls[calls.length - 1]!.mode = input.mode;
         job = { job_id: id, action: input.action, state: 'completed', message: 'Préréglage enregistré', percent: 100, logs: [], prompt: null,
           snapshot: { schema: 'moonshine-snapshot/1', version: '0.8.1', creation_profile: creationProfile, games: [], tests: 454 } };
+        await route.fulfill({ json: job });return;
+      }
+      if (input.action === 'preview' && rescanned) {
+        job = { job_id: id, action: 'preview', state: 'completed', message: 'Analyse terminee', logs: [],
+          snapshot: { schema: 'moonshine-snapshot/1', version: '0.8.1', games: rescanned, tests: 444 } };
         await route.fulfill({ json: job });return;
       }
       const reset = input.action === 'reset';
@@ -135,4 +141,30 @@ test('creation preset is an explicit local preference and leaves existing games 
   await expect(page.getByText('Nouvelles fiches : Aucune coordination FG.', { exact: false })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Jeu Steam existant' })).toBeVisible();
   expect(calls).toEqual([{ action: 'creation_profile', mode: 'off', csrf: 'synthetic-ui-csrf' }]);
+});
+
+test('cache-only discoveries leave the library, but return after an installation is found', async ({ page }) => {
+  const unresolved = (key: string, title: string, cacheOnly: boolean): SyncGame => ({
+    key, title, platform: key.split(':')[0]!, action: 'pending', cache_only: cacheOnly,
+    uuid: '', reason: 'Installation a verifier', changed_fields: [], managed: false, profile: 'unmanaged',
+  });
+  const steam = unresolved('steam:777004', 'Steam cache fixture', true);
+  const ea = unresolved('ea:EXAMPLE-OFFER', 'EA cache fixture', true);
+  const uncertain = unresolved('steam:777005', 'Installation incomplete', false);
+  const managed = unresolved('steam:990080', 'Fiche conservee', true);
+  const calls = await library(page, true, false, false,
+    [steam, ea, uncertain, managed],
+    [{ ...steam, cache_only: false, action: 'add' }, ea, uncertain, managed]);
+  const primary = page.locator('.ms-games');
+  await expect(primary.getByText(steam.title)).toHaveCount(0);
+  await expect(primary.getByText(ea.title)).toHaveCount(0);
+  await expect(primary.getByText(uncertain.title)).toBeVisible();
+  await expect(primary.getByText(managed.title)).toBeVisible();
+  const diagnostics = page.locator('details').filter({ has: page.getByText(/Xbox sans installation.*2/) });
+  await diagnostics.locator('summary').click();
+  await expect(diagnostics.getByText(steam.title, { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Analyser', exact: true }).click();
+  await expect(primary.getByText(steam.title)).toBeVisible();
+  await expect(primary.getByText(ea.title)).toHaveCount(0);
+  expect(calls).toEqual([{ action: 'preview', csrf: 'synthetic-ui-csrf' }]);
 });

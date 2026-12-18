@@ -1,7 +1,7 @@
 import { apiGet, apiPost } from '@/api/client';
 export type SyncAction = 'preview' | 'sync' | 'reset' | 'restore' | 'undo' | 'profile' | 'creation_profile' | 'export' | 'enable_auto' | 'disable_auto';
 export type SyncScope = 'all' | 'ea' | 'pilot' | 'ea-pilot';
-export interface SyncGame { uuid: string; key: string; title: string; platform: string; action: string; reason: string; changed_fields: string[]; managed: boolean; profile: string; }
+export interface SyncGame { uuid: string; key: string; title: string; platform: string; action: string; reason: string; changed_fields: string[]; managed: boolean; profile: string; cache_only?: boolean; }
 export interface SyncSnapshot { creation_profile?: string; schema: string; created: string; inventory_created?: string; version: string; tests: number; cached: boolean; games: SyncGame[]; scope: SyncScope; reset?: { status: string; automatic_hold?: boolean } | null; rollback?: { status: string } | null; }
 export interface SyncPrompt { nonce: string; message: string; expected: string; typed: boolean; rows: { title: string; action: string; reason: string }[]; }
 export interface SyncJob { job_id: string; action: string; state: string; message: string; percent: number; snapshot?: SyncSnapshot | null; prompt?: SyncPrompt | null; logs: string[]; }
