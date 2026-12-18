@@ -17,7 +17,8 @@ jobs:
       - run: g++ -std=c++23 -Wall -Wextra -Werror -pedantic tests/moonshine/test_policy.cpp -o /tmp/moonshine-policy && /tmp/moonshine-policy
       - run: python3 tools/moonshine-dev/validate_source.py
   web:
-    runs-on: ubuntu-latest
+    # Playwright 1.55 ships Chromium for 24.04, not the current ubuntu-latest.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

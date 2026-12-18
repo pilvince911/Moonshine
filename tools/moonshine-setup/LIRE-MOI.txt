@@ -1,4 +1,4 @@
-MOONSHINE 1.0.3 - ZIP, SERVICE ET ICONE WINDOWS
+MOONSHINE 1.1.0 - ZIP, SERVICE ET ICONE WINDOWS
 
 Ce paquet fonctionne sans autre hote de streaming installe. Le programme
 Moonshine reste non signe; ses pilotes gardent leurs signatures originales
@@ -75,9 +75,8 @@ Verifier le catalogue, l'appairage et le demarrage depuis l'icone. Lancer un
 jeu depuis Moonlight et verifier la fin du stream ainsi que le retour de
 l'affichage physique. DLSS et Frame Generation se reglent dans les jeux.
 
-Le lancement du raccourci et de l'icone a ete valide sur le PC du proprietaire
-avec la candidate 1.0.3. Le ZIP final et son empreinte sont dans la release :
-https://github.com/pilvince911/Moonshine/releases/tag/v1.0.3
+Le ZIP final et son empreinte sont dans la release :
+https://github.com/pilvince911/Moonshine/releases/tag/v1.1.0
 
 Sources et licences incluses. Fork de VibeShine/Sunshine :
 https://github.com/pilvince911/Moonshine

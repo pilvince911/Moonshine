@@ -133,7 +133,7 @@ function EA-Protocol {
 }
 function EA-BuildGame($Reference,$Hints,$Protocol) {
     $ids=@(EA-ReferenceIds ([string]$Reference.key))
-    $pending=[ordered]@{key=$Reference.key;title='';reason='Installation EA correspondant a cet identifiant non trouvee.'}
+    $pending=[ordered]@{key=$Reference.key;title='';reason='Installation EA correspondant a cet identifiant non trouvee.';cache_only=$false}
     if ($ids.Count -eq 0) {
         $pending.reason='Reference EA invalide; identifiants separes par des virgules attendus.'
         return @{ready=$null;pending=$pending}
@@ -142,6 +142,7 @@ function EA-BuildGame($Reference,$Hints,$Protocol) {
     if ($candidates.Count -gt 1) { $pending.reason='Plusieurs installations EA correspondent aux identifiants Xbox; aucun ajout automatique.' }
     if ($candidates.Count -eq 0) {
         $registryOnly=@($Hints | Where-Object { @($_.ids | Where-Object { $_ -in $ids }).Count -gt 0 })
+        $pending.cache_only=($registryOnly.Count -eq 0)
         if ($registryOnly.Count -eq 1) {
             $pending.title=$registryOnly[0].title
             $pending.reason=$(if ($registryOnly[0].reason) { $registryOnly[0].reason } else { 'Reference Xbox non confirmee parmi les contentID du manifeste EA.' })

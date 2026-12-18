@@ -3,12 +3,12 @@ on:
   pull_request:
     branches: [moonshine/main]
   push:
-    tags: [v1.0.3]
-    branches: [moonshine/release-v1.0.3]
+    tags: [v1.1.0]
+    branches: [moonshine/release-v1.1.0]
   workflow_dispatch:
     inputs:
       publish_release:
-        description: 'Publier la release 1.0.3 seulement après la validation Windows'
+        description: 'Publier la release 1.1.0 seulement après la validation Windows'
         type: boolean
         required: true
         default: false
@@ -22,7 +22,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 60
     env:
-      BUILD_VERSION: '1.0.3'
+      BUILD_VERSION: '1.1.0'
       CMAKE_BUILD_PARALLEL_LEVEL: 3
       COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
       BRANCH: ${{ github.head_ref || github.ref_name }}
@@ -181,11 +181,11 @@ jobs:
           include-hidden-files: true
           retention-days: 3
 
-  publish-port-fix:
+  publish-library-fix:
     if: >-
       github.repository == 'pilvince911/Moonshine' &&
-      (github.ref == 'refs/tags/v1.0.3' ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/moonshine/release-v1.0.3') ||
+      (github.ref == 'refs/tags/v1.1.0' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/moonshine/release-v1.1.0') ||
       (github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/moonshine/main' &&
       github.actor == 'pilvince911' && inputs.publish_release))
@@ -196,17 +196,17 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: Moonshine-Windows-1.0.3
+          name: Moonshine-Windows-1.1.0
       - name: Publish the verified ZIP
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum -c Moonshine-Windows-1.0.3.sha256
-          if [[ "$GITHUB_REF" == 'refs/tags/v1.0.3' ]]; then
+          sha256sum -c Moonshine-Windows-1.1.0.sha256
+          if [[ "$GITHUB_REF" == 'refs/tags/v1.1.0' ]]; then
             tag_args=(--verify-tag)
           else
             tag_args=(--target "$GITHUB_SHA")
           fi
-          gh release create v1.0.3 --repo "$GITHUB_REPOSITORY" "${tag_args[@]}" --title 'Moonshine 1.0.3' \
-            --notes 'Corrige Analyser et Synchroniser quand Moonshine est installé sur un port Web différent du port des essais. Le service installé utilise son port HTTPS local configuré; les essais isolés gardent leur port dédié. Catalogue, appairage et réglages sont conservés. Terminez la diffusion et arrêtez le service avant la mise à jour; vérifiez le SHA-256 du ZIP.' \
-            Moonshine-Windows-1.0.3.zip Moonshine-Windows-1.0.3.sha256
+          gh release create v1.1.0 --repo "$GITHUB_REPOSITORY" "${tag_args[@]}" --title 'Moonshine 1.1.0' \
+            --notes 'Place les références Xbox sans installation Steam ou EA détectée à part de la bibliothèque, sans supprimer les fiches ni les jeux. Les jeux reviennent à l’analyse lorsqu’une installation est retrouvée. Mise à niveau sur place : catalogue, appairages et réglages conservés.' \
+            Moonshine-Windows-1.1.0.zip Moonshine-Windows-1.1.0.sha256

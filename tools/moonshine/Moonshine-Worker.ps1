@@ -44,7 +44,7 @@ function Publish-MoonshineSnapshot {
         $rows+=@($r)
     }
     foreach ($entry in @(Field $script:LastInventory 'pending' @() | Where-Object { $null -ne $_ })) {
-        $rows+=@{uuid='';key=$entry.key;title=$(if ($entry.title) {$entry.title} else {$entry.key});platform=([string]$entry.key).Split(':')[0];action='pending';reason=$entry.reason;changed_fields=@();managed=$false;profile='unmanaged'}
+        $rows+=@{uuid='';key=$entry.key;title=$(if ($entry.title) {$entry.title} else {$entry.key});platform=([string]$entry.key).Split(':')[0];action='pending';reason=$entry.reason;cache_only=((Field $entry 'cache_only' $false) -eq $true);changed_fields=@();managed=$false;profile='unmanaged'}
     }
     $snapshot=@{schema='moonshine-snapshot/1';version=$script:Version;created=(Get-Date).ToString('o');games=@($rows);tests=$script:SelfTestCount;
         reset=(Get-ResetSummary);rollback=(Get-UndoSummary);creation_profile=[string]$script:CreationStreamMode;scope=[string]$script:MoonshineBoot.scope;cached=($script:InventoryInfo.origin -ne 'current_run');inventory_created=[string](Field $script:LastInventory 'created' '')}

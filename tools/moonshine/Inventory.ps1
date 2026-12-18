@@ -50,7 +50,7 @@ function Xbox-References([string]$LocalState) {
     }
     return $rows.ToArray()
 }
-function Steam-Installs {
+function Steam-Installs([hashtable]$ManifestIds=@{}) {
     $roots=@()
     foreach ($key in @('HKCU:\Software\Valve\Steam','HKLM:\SOFTWARE\WOW6432Node\Valve\Steam','HKLM:\SOFTWARE\Valve\Steam')) {
         $item=Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue
@@ -78,6 +78,7 @@ function Steam-Installs {
         $folder=Join-Path $root 'steamapps'
         if (-not (Test-Path -LiteralPath $folder -PathType Container)) { continue }
         foreach ($file in @(Get-ChildItem -LiteralPath $folder -Filter 'appmanifest_*.acf' -File)) {
+            if ($file.Name -match '^appmanifest_(\d+)\.acf$') { $ManifestIds[$Matches[1]]=$true }
             try {
                 $text=Read-Text $file.FullName 2097152
                 $id=Vdf-Value $text 'appid'
@@ -240,7 +241,8 @@ function Get-Inventory {
     Reset-Notes
     $localState=Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.GamingApp_8wekyb3d8bbwe\LocalState'
     $refs=@(Xbox-References $localState)
-    $steam=Steam-Installs
+    $steamManifestIds=@{}
+    $steam=Steam-Installs $steamManifestIds
     $ea=@(EA-Hints)
     $eaProtocol=EA-Protocol
     $eaSeen=@{}
@@ -256,7 +258,7 @@ function Get-Inventory {
                     source=$r.source;evidence='Manifeste Xbox + installation Steam complete'
                 }
             } else {
-                $pending+=[ordered]@{key=$r.key;title='';reason='Installation Steam complete et unique non confirmee, ou protocole Steam absent.'}
+                $pending+=[ordered]@{key=$r.key;title='';reason='Installation Steam complete et unique non confirmee, ou protocole Steam absent.';cache_only=(-not $g -and -not $steamManifestIds.ContainsKey($id))}
             }
         } elseif ($r.origin -eq 'ea') {
             $resolved=EA-BuildGame $r $ea $eaProtocol
